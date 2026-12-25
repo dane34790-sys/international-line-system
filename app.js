@@ -40,7 +40,7 @@ let currentMode = 'employee';
 window.currentEmployeeId = null;
 
 // ==========================================
-// EMPLOYEES CRUD (فقط ادمین - بدون خروج از حساب)
+// EMPLOYEES CRUD
 // ==========================================
 async function addEmployee() {
   if (!window.isAdmin) { alert("⛔ Only admin can add employees."); return; }
@@ -108,6 +108,31 @@ async function saveEmployee(empId) {
 }
 
 // ==========================================
+// EMPLOYEE LOGIN TIME TRACKING (جدید)
+// ==========================================
+function logEmployeeLogin(empId) {
+  if (!empId) return;
+  const now = new Date();
+  const loginTime = now.toISOString();
+  const loginTimeFormatted = now.toLocaleString('en-GB', { 
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit',
+    hour12: false 
+  });
+
+  db.ref("employee_logins/" + empId).update({
+    empId: empId,
+    lastLogin: loginTime,
+    lastLoginFormatted: loginTimeFormatted,
+    device: navigator.userAgent.substring(0, 100)
+  }).then(() => {
+    console.log("✅ Login time saved for employee:", empId);
+  }).catch((e) => {
+    console.error("❌ Error saving login time:", e);
+  });
+}
+
+// ==========================================
 // UI HELPERS
 // ==========================================
 function showCustomAlert(message, title = 'INTERNATIONAL LINE SYSTEM') {
@@ -152,7 +177,7 @@ function startSplashAnimation(resolve) {
 }
 
 // ==========================================
-// LOGIN (ادمین با Auth، کارمند با دیتابیس + Anonymous)
+// LOGIN
 // ==========================================
 async function handleLogin() {
   if (!navigator.onLine) { showCustomAlert('⚠️ No internet connection', 'CONNECTION ERROR'); return; }
@@ -177,7 +202,7 @@ async function handleLogin() {
     return;
   }
 
-  // 👤 ورود کارمند (فقط خواندن)
+  // 👤 ورود کارمند
   try {
     const snap = await db.ref("employees").once("value");
     const list = snap.val();
@@ -187,7 +212,6 @@ async function handleLogin() {
     if (!emp) { error.style.display = 'block'; return; }
     if (emp.password && emp.password !== pass) { error.style.display = 'block'; return; }
 
-    // اتصال ناشناس برای عبور از قانون auth != null
     try {
       if (!auth.currentUser) await auth.signInAnonymously();
     } catch (e) { console.error('Anonymous auth failed:', e); }
@@ -229,6 +253,9 @@ function verifyOTP() {
         } else { 
           window.isAdmin = false; 
           switchMode('employee'); 
+          if (window.currentEmployeeId) {
+            logEmployeeLogin(window.currentEmployeeId);
+          }
         } 
         showCustomAlert('✅ Access Granted', 'INTERNATIONAL LINE SYSTEM'); 
       }, 3000); 
@@ -334,7 +361,6 @@ window.checkLineActivation = async function(empId) {
     if (!data || !data.active) return null;
     const now = Date.now(), remaining = data.endTime - now;
     if (remaining <= 0) {
-        // فقط ادمین می‌تواند خط را فعال کند
         return { status: 'complete' };
     }
     return { 
