@@ -156,8 +156,46 @@ async function showSplashScreen() {
 function startSplashAnimation(resolve) { 
   const messages = ["🔹 Initializing System...","🔹 Loading Modules...","🔹 Connecting to Database...","🔹 Server Status: ONLINE","🔹 Encryption: ACTIVE","🔹 International Line System Russia","🔹 System Ready!"]; 
   let msgIndex = 0, charIndex = 0, progress = 0; 
-  document.getElementById("app").innerHTML = `<div class="splash-screen" style="display:flex;flex-direction:column;justify-content:center;align-items:center;height:100vh;width:100vw;background:#000000;color:#00ff88;font-family:'Courier New',monospace;padding:20px;box-sizing:border-box;position:fixed;top:0;left:0;z-index:99999;"><div id="typingText" style="font-size:13px;min-height:150px;color:#00ff88;text-shadow:0 0 20px rgba(0,255,136,0.15);font-family:'Courier New',monospace;text-align:left;letter-spacing:1px;margin-bottom:20px;line-height:1.8;width:85%;max-width:350px;"><span id="cursor" style="display:inline-block;width:2px;height:16px;background:#00ff88;animation:blink 0.8s infinite;"></span></div><div style="width:60%;max-width:300px;height:3px;background:rgba(0,255,136,0.06);border-radius:2px;overflow:hidden;border:1px solid rgba(0,255,136,0.03);"><div id="progressBar" style="width:0%;height:100%;background:linear-gradient(90deg,#00ff88,#00c853,#00ff88);background-size:200% 100%;animation:progressGlow 1.5s ease-in-out infinite;border-radius:2px;transition:width 0.3s;"></div></div><div style="margin-top:12px;font-size:10px;color:rgba(0,255,136,0.35);letter-spacing:2px;"><span id="progressText">0%</span></div></div><style>@keyframes blink{0%,50%{opacity:1}51%,100%{opacity:0}}@keyframes progressGlow{0%{background-position:200% 0}100%{background-position:-200% 0}}</style>`; 
+  document.getElementById("app").innerHTML = `
+  <div class="splash-screen" style="display:flex;flex-direction:column;justify-content:center;align-items:center;height:100vh;width:100vw;background:#000000;color:#00ff88;font-family:'Courier New',monospace;padding:20px;box-sizing:border-box;position:fixed;top:0;left:0;z-index:99999;">
+    <div style="display:flex;gap:3px;margin-bottom:3px;justify-content:center;flex-wrap:wrap;max-width:350px;">
+      ${["I","N","T","E","R","N","A","T","I","O","N","A","L"].map((char,i)=>`<div id="charBox_${i}" style="width:22px;height:30px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;background:rgba(0,255,136,0.03);border:1px solid rgba(0,255,136,0.08);border-radius:3px;color:rgba(0,255,136,0.08);transition:all 0.4s ease;font-family:'Courier New',monospace;">${char}</div>`).join('')}
+    </div>
+    <div style="display:flex;gap:3px;margin-bottom:3px;justify-content:center;flex-wrap:wrap;">
+      ${["L","I","N","E"].map((char,i)=>`<div id="charBox_${i+13}" style="width:22px;height:30px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;background:rgba(0,255,136,0.03);border:1px solid rgba(0,255,136,0.08);border-radius:3px;color:rgba(0,255,136,0.08);transition:all 0.4s ease;font-family:'Courier New',monospace;">${char}</div>`).join('')}
+    </div>
+    <div style="display:flex;gap:3px;margin-bottom:3px;justify-content:center;flex-wrap:wrap;">
+      ${["S","Y","S","T","E","M"].map((char,i)=>`<div id="charBox_${i+17}" style="width:22px;height:30px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;background:rgba(0,255,136,0.03);border:1px solid rgba(0,255,136,0.08);border-radius:3px;color:rgba(0,255,136,0.08);transition:all 0.4s ease;font-family:'Courier New',monospace;">${char}</div>`).join('')}
+    </div>
+    <div style="display:flex;gap:3px;margin-bottom:25px;justify-content:center;flex-wrap:wrap;">
+      ${["R","U","S","S","I","A"].map((char,i)=>`<div id="charBox_${i+23}" style="width:22px;height:30px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;background:rgba(0,255,136,0.03);border:1px solid rgba(0,255,136,0.08);border-radius:3px;color:rgba(0,255,136,0.08);transition:all 0.4s ease;font-family:'Courier New',monospace;">${char}</div>`).join('')}
+    </div>
+    <div style="font-size:9px;color:rgba(0,255,136,0.3);margin-bottom:20px;letter-spacing:2px;">INTERNATIONAL LINE COMPANY</div>
+    <div style="font-size:10px;color:rgba(0,255,136,0.2);margin-bottom:20px;letter-spacing:3px;">─── SYSTEM INITIALIZATION ───</div>
+    <div id="typingText" style="font-size:13px;min-height:150px;color:#00ff88;text-shadow:0 0 20px rgba(0,255,136,0.15);font-family:'Courier New',monospace;text-align:left;letter-spacing:1px;margin-bottom:20px;line-height:1.8;width:85%;max-width:350px;">
+      <span id="cursor" style="display:inline-block;width:2px;height:16px;background:#00ff88;animation:blink 0.8s infinite;"></span>
+    </div>
+    <div style="width:60%;max-width:300px;height:3px;background:rgba(0,255,136,0.06);border-radius:2px;overflow:hidden;border:1px solid rgba(0,255,136,0.03);">
+      <div id="progressBar" style="width:0%;height:100%;background:linear-gradient(90deg,#00ff88,#00c853,#00ff88);background-size:200% 100%;animation:progressGlow 1.5s ease-in-out infinite;border-radius:2px;transition:width 0.3s;"></div>
+    </div>
+    <div style="margin-top:12px;font-size:10px;color:rgba(0,255,136,0.35);letter-spacing:2px;"><span id="progressText">0%</span></div>
+  </div>
+  <style>@keyframes blink{0%,50%{opacity:1}51%,100%{opacity:0}}@keyframes progressGlow{0%{background-position:200% 0}100%{background-position:-200% 0}}.char-active{background:rgba(0,255,136,0.2)!important;border-color:#00ff88!important;color:#00ff88!important;box-shadow:0 0 25px rgba(0,255,136,0.25)!important;transform:scale(1.05)}</style>`; 
+  
+  const totalChars = 29; 
+  let currentCharIndex = 0; 
   const typingElement = document.getElementById('typingText'), progressBar = document.getElementById('progressBar'), progressText = document.getElementById('progressText'); 
+  
+  function lightUpNextChar() { 
+    if (currentCharIndex < totalChars) { 
+      const box = document.getElementById(`charBox_${currentCharIndex}`); 
+      if (box) box.classList.add('char-active'); 
+      currentCharIndex++; 
+      setTimeout(lightUpNextChar, 150); 
+    } 
+  } 
+  setTimeout(lightUpNextChar, 300); 
+  
   function typeMessage() { 
     if (msgIndex >= messages.length) { setTimeout(() => { resolve(); }, 2000); return; } 
     const fullText = messages[msgIndex]; 
