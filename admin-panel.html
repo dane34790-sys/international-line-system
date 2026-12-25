@@ -13,8 +13,6 @@
         .card-title { font-size: 16px; color: #00bcd4; margin-bottom: 15px; letter-spacing: 2px; }
         input, select { width: 100%; padding: 12px; margin-bottom: 10px; background: #000; border: 1px solid rgba(0,255,136,0.3); color: #00ff88; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 14px; }
         button { width: 100%; padding: 12px; background: #00c853; color: #000; border: none; border-radius: 8px; font-weight: bold; font-size: 14px; cursor: pointer; letter-spacing: 2px; font-family: 'Courier New', monospace; }
-        button.danger { background: #ff1744; color: #fff; }
-        button.warning { background: #ff9800; color: #000; }
         .log { font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 5px; max-height: 200px; overflow-y: auto; }
         .hidden { display: none; }
         #loginBox { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 9999; display: flex; justify-content: center; align-items: center; }
@@ -87,6 +85,14 @@
             <div id="activationLog" class="log"></div>
         </div>
 
+        <!-- 🆕 کارت ساعت ورود کارمند -->
+        <div class="card">
+            <div class="card-title">🕐 EMPLOYEE LOGIN TIME</div>
+            <select id="loginTimeEmployee"><option value="">Select Employee...</option></select>
+            <button onclick="loadEmployeeLoginTime()">🔄 LOAD LAST LOGIN</button>
+            <div id="loginTimeLog" class="log"></div>
+        </div>
+
         <div class="card">
             <div class="card-title">⚡ QUICK ACTIONS</div>
             <button onclick="refreshData()" style="margin-bottom:8px;">🔄 REFRESH DATA</button>
@@ -114,7 +120,6 @@
         const auth = firebase.auth();
         let allEmployees = [];
 
-        // 🔐 چک کردن اینکه فقط ایمیل ادمین وارد شود
         auth.onAuthStateChanged((user) => {
             if (user && user.email === 'dani@ils.com') {
                 document.getElementById('loginBox').style.display = 'none';
@@ -143,20 +148,19 @@
                 })
                 .catch(() => { document.getElementById('loginError').style.display = 'block'; });
         }
-
         function logout() { auth.signOut(); document.getElementById('loginBox').style.display = 'flex'; document.getElementById('mainPanel').classList.add('hidden'); }
 
         async function loadEmployees() {
             const snap = await db.ref("employees").once("value");
             const data = snap.val() || {};
-            // تبدیل Object به آرایه با حفظ کلید واقعی دیتابیس
             allEmployees = Object.keys(data).map(key => ({ ...data[key], _key: key }));
             let options = '<option value="">Select Employee...</option>';
             allEmployees.forEach(emp => {
                 options += `<option value="${emp._key}">${emp.id || emp._key} - ${emp.name||'Unknown'}</option>`;
             });
-            ['employeeSelect','receiptEmployee','lineEmployee','locationEmployee','activationEmployee','emailEmployee'].forEach(id => {
-                document.getElementById(id).innerHTML = options;
+            ['employeeSelect','receiptEmployee','lineEmployee','locationEmployee','activationEmployee','emailEmployee','loginTimeEmployee'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.innerHTML = options;
             });
         }
 
@@ -226,6 +230,23 @@
             const now = Date.now();
             await db.ref("lineActivations/" + empKey).set({ empId: empKey, startTime: now, duration: minutes*60*1000, endTime: now+(minutes*60*1000), active: true, startedAt: new Date().toISOString() });
             document.getElementById('activationLog').innerHTML = `✅ Activation started for ${empKey}<br>⏰ ${minutes} minutes`;
+        }
+
+        // 🆕 نمایش ساعت ورود کارمند
+        async function loadEmployeeLoginTime() {
+            const empKey = document.getElementById('loginTimeEmployee').value;
+            if (!empKey) { alert('❌ Select employee!'); return; }
+            const snap = await db.ref("employee_logins/" + empKey).once("value");
+            const data = snap.val();
+            if (!data) {
+                document.getElementById('loginTimeLog').innerHTML = `<div style="color:#ff9800;">⚠️ No login record found for ${empKey}</div>`;
+                return;
+            }
+            let html = `<div style="color:#00ff88;">✅ LAST LOGIN:</div>`;
+            html += `<div>🕐 Time: ${data.lastLoginFormatted || data.lastLogin || '-'}</div>`;
+            html += `<div>📅 ISO: ${data.lastLogin || '-'}</div>`;
+            html += `<div>💻 Device: ${(data.device || '-').substring(0, 60)}...</div>`;
+            document.getElementById('loginTimeLog').innerHTML = html;
         }
     </script>
 </body>
